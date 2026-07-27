@@ -24,22 +24,32 @@ export default async function handler(req, res) {
   delete headers.host;
   delete headers.connection;
   delete headers['content-length'];
+  delete headers['transfer-encoding'];
+  delete headers['accept-encoding'];
 
   const hasBody = !['GET', 'HEAD'].includes(req.method);
 
-  const response = await fetch(targetUrl, {
-    method: req.method,
-    headers,
-    body: hasBody && req.body ? JSON.stringify(req.body) : undefined,
-  });
+  try {
+    const response = await fetch(targetUrl, {
+      method: req.method,
+      headers,
+      body: hasBody && req.body ? JSON.stringify(req.body) : undefined,
+    });
 
-  const setCookie = response.headers.get('set-cookie');
-  if (setCookie) res.setHeader('Set-Cookie', setCookie);
+    const setCookie = response.headers.get('set-cookie');
+    if (setCookie) res.setHeader('Set-Cookie', setCookie);
 
-  const contentType = response.headers.get('content-type');
-  if (contentType) res.setHeader('Content-Type', contentType);
+    const contentType = response.headers.get('content-type');
+    if (contentType) res.setHeader('Content-Type', contentType);
 
-  res.status(response.status);
-  const buffer = await response.arrayBuffer();
-  res.send(Buffer.from(buffer));
+    res.status(response.status);
+    const buffer = await response.arrayBuffer();
+    res.send(Buffer.from(buffer));
+  } catch (error) {
+    console.error('Proxy error calling', targetUrl, error);
+    res.status(502).json({
+      detail: 'No fue posible contactar al servidor. Intenta nuevamente en unos segundos.',
+      debug: String(error && error.message ? error.message : error),
+    });
+  }
 }
