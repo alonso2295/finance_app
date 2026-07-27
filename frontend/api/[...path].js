@@ -1,0 +1,45 @@
+// Same-origin proxy to the backend API.
+//
+// The browser only ever talks to this Vercel domain (/api/*), which makes the
+// session cookie first-party from the browser's point of view. Without this,
+// Safari/iOS blocks the HttpOnly auth cookie entirely because the frontend
+// (vercel.app) and backend (onrender.com) are different sites — SameSite=None
+// does not override Safari's full third-party cookie blocking.
+//
+// BACKEND_URL is read at request time from Vercel's environment variables, so
+// the backend URL can change without touching this file.
+export default async function handler(req, res) {
+  const backendUrl = process.env.BACKEND_URL;
+  if (!backendUrl) {
+    res.status(500).json({ detail: 'BACKEND_URL no está configurada en Vercel.' });
+    return;
+  }
+
+  const { path, ...query } = req.query;
+  const pathSegments = Array.isArray(path) ? path.join('/') : path || '';
+  const queryString = new URLSearchParams(query).toString();
+  const targetUrl = `${backendUrl.replace(/\/$/, '')}/${pathSegments}${queryString ? `?${queryString}` : ''}`;
+
+  const headers = { ...req.headers };
+  delete headers.host;
+  delete headers.connection;
+  delete headers['content-length'];
+
+  const hasBody = !['GET', 'HEAD'].includes(req.method);
+
+  const response = await fetch(targetUrl, {
+    method: req.method,
+    headers,
+    body: hasBody && req.body ? JSON.stringify(req.body) : undefined,
+  });
+
+  const setCookie = response.headers.get('set-cookie');
+  if (setCookie) res.setHeader('Set-Cookie', setCookie);
+
+  const contentType = response.headers.get('content-type');
+  if (contentType) res.setHeader('Content-Type', contentType);
+
+  res.status(response.status);
+  const buffer = await response.arrayBuffer();
+  res.send(Buffer.from(buffer));
+}
