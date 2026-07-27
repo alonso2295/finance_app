@@ -8,6 +8,10 @@
 //
 // BACKEND_URL is read at request time from Vercel's environment variables, so
 // the backend URL can change without touching this file.
+//
+// Note: req.query.path (the Next.js-style catch-all convention) is not
+// populated for plain Vercel Functions outside a Next.js project, so the
+// target path is derived from req.url directly instead.
 export default async function handler(req, res) {
   const backendUrl = process.env.BACKEND_URL;
   if (!backendUrl) {
@@ -15,10 +19,9 @@ export default async function handler(req, res) {
     return;
   }
 
-  const { path, ...query } = req.query;
-  const pathSegments = Array.isArray(path) ? path.join('/') : path || '';
-  const queryString = new URLSearchParams(query).toString();
-  const targetUrl = `${backendUrl.replace(/\/$/, '')}/${pathSegments}${queryString ? `?${queryString}` : ''}`;
+  const url = new URL(req.url, 'http://internal');
+  const pathAndQuery = url.pathname.replace(/^\/api\/?/, '') + url.search;
+  const targetUrl = `${backendUrl.replace(/\/$/, '')}/${pathAndQuery}`;
 
   const headers = { ...req.headers };
   delete headers.host;
