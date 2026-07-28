@@ -22,7 +22,6 @@ No incluirá:
 - Presupuestos.
 - Integración con bancos.
 - Compartir información con otros usuarios.
-- Exportación a Excel o PDF.
 
 ---
 
@@ -198,6 +197,24 @@ Todas las tablas de la aplicación (Gastos, Ingresos, últimos movimientos del D
 Las fechas se almacenarán siempre en UTC en la base de datos.
 
 En la interfaz, todas las fechas deberán mostrarse convertidas a la zona horaria local del navegador del usuario.
+
+---
+
+## RNF-015 Reporte de Gastos e Ingresos
+
+Dentro de la pagina de dashboard debera existir un boton que permita descargar un reporte con todos los gastos e ingresos de los ultimos 3 años. El reporte debe ser generado en formato excel. 
+
+El reporte debe tener los siguientes campos:
+
+- Fecha	
+- Mes	
+- Año
+- Tipo
+- Categoría
+- Descripción
+- Monto
+
+Gastos e Ingresos deben mostrarse en una sola hoja llamada "movimientos"
 
 ---
 

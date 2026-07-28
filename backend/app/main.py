@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routers import auth, categories, dashboard, health
+from app.api.routers import auth, categories, dashboard, health, reports
 from app.api.routers.transactions import build_transaction_router
 from app.core.config import settings
 from app.domain.entities.enums import CategoryType
@@ -21,6 +21,7 @@ app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(categories.router)
 app.include_router(dashboard.router)
+app.include_router(reports.router)
 app.include_router(
     build_transaction_router("/expenses", "expenses", ExpenseModel, CategoryType.EXPENSE)
 )

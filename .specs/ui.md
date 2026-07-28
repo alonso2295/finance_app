@@ -555,6 +555,7 @@ Las acciones más frecuentes deberán requerir el menor número posible de clics
 - Adjuntar comprobantes.
 - PWA instalable.
 - Notificaciones.
+- Exportacion a excel
 
 ---
 

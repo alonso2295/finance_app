@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Select } from '../components/Select'
 import { StatCard } from '../components/StatCard'
@@ -7,7 +8,9 @@ import { PageLoader } from '../components/PageLoader'
 import { CategoryBarChart } from '../components/charts/CategoryBarChart'
 import { MonthlyLineChart } from '../components/charts/MonthlyLineChart'
 import { dashboardApi } from '../api/dashboard'
+import { reportsApi } from '../api/reports'
 import { ApiError } from '../api/client'
+import { useToast } from '../context/ToastContext'
 import type { DashboardData } from '../types/dashboard'
 
 const MONTH_NAMES = [
@@ -24,6 +27,8 @@ export function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [isDownloading, setIsDownloading] = useState(false)
+  const { showToast } = useToast()
 
   useEffect(() => {
     setIsLoading(true)
@@ -37,11 +42,23 @@ export function DashboardPage() {
       .finally(() => setIsLoading(false))
   }, [month, year])
 
+  const handleDownloadReport = async () => {
+    setIsDownloading(true)
+    try {
+      await reportsApi.downloadFinancialSummary()
+      showToast('Reporte descargado correctamente.', 'success')
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'No fue posible generar el reporte.', 'error')
+    } finally {
+      setIsDownloading(false)
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-medium text-gray-900">Dashboard</h1>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <Select label="Mes" name="month" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
             {MONTH_NAMES.map((name, index) => (
               <option key={name} value={index + 1}>
@@ -56,6 +73,9 @@ export function DashboardPage() {
               </option>
             ))}
           </Select>
+          <Button variant="secondary" isLoading={isDownloading} onClick={handleDownloadReport}>
+            Descargar reporte
+          </Button>
         </div>
       </div>
 
