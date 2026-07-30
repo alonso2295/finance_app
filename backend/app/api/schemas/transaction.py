@@ -15,8 +15,6 @@ class TransactionCreateRequest(BaseModel):
     amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     description: str | None = Field(default=None, max_length=2000)
     transaction_date: date
-    financial_month: int = Field(ge=1, le=12)
-    financial_year: int = Field(ge=2000, le=2100)
 
 
 class TransactionUpdateRequest(TransactionCreateRequest):

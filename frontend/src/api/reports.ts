@@ -7,13 +7,16 @@ function extractFilename(contentDisposition: string | null): string {
   return match ? match[1] : 'reporte_financiero.xlsx'
 }
 
-async function downloadFinancialSummary(): Promise<void> {
+async function downloadFinancialSummary(startDate: string, endDate: string): Promise<void> {
   let response: Response
   try {
-    response = await fetch(`${API_URL}/reports/financial-summary`, {
-      method: 'GET',
-      credentials: 'include',
-    })
+    response = await fetch(
+      `${API_URL}/reports/financial-summary?start_date=${startDate}&end_date=${endDate}`,
+      {
+        method: 'GET',
+        credentials: 'include',
+      },
+    )
   } catch {
     throw new ApiError(0, 'Revise su conexión e intente nuevamente.')
   }

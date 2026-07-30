@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,7 +15,9 @@ class SqlAlchemyReportRepository(ReportRepository):
     def __init__(self, db: Session):
         self._db = db
 
-    def _fetch(self, model, user_id: uuid.UUID, year_from: int, year_to: int) -> list[ReportLineItem]:
+    def _fetch(
+        self, model, user_id: uuid.UUID, start_date: date, end_date: date
+    ) -> list[ReportLineItem]:
         rows = self._db.execute(
             select(
                 model.transaction_date,
@@ -27,8 +30,8 @@ class SqlAlchemyReportRepository(ReportRepository):
             .join(CategoryModel, CategoryModel.id == model.category_id)
             .where(
                 model.user_id == user_id,
-                model.financial_year >= year_from,
-                model.financial_year <= year_to,
+                model.transaction_date >= start_date,
+                model.transaction_date <= end_date,
             )
             .order_by(model.transaction_date.desc())
         ).all()
@@ -45,8 +48,8 @@ class SqlAlchemyReportRepository(ReportRepository):
             for row in rows
         ]
 
-    def get_expenses(self, user_id: uuid.UUID, year_from: int, year_to: int) -> list[ReportLineItem]:
-        return self._fetch(ExpenseModel, user_id, year_from, year_to)
+    def get_expenses(self, user_id: uuid.UUID, start_date: date, end_date: date) -> list[ReportLineItem]:
+        return self._fetch(ExpenseModel, user_id, start_date, end_date)
 
-    def get_incomes(self, user_id: uuid.UUID, year_from: int, year_to: int) -> list[ReportLineItem]:
-        return self._fetch(IncomeModel, user_id, year_from, year_to)
+    def get_incomes(self, user_id: uuid.UUID, start_date: date, end_date: date) -> list[ReportLineItem]:
+        return self._fetch(IncomeModel, user_id, start_date, end_date)

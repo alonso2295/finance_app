@@ -49,10 +49,10 @@ class FakeTransactionRepository(TransactionRepository):
         self, user_id: uuid.UUID, filters: TransactionFilters, page: int, page_size: int
     ) -> TransactionPage:
         items = [t for t in self._items.values() if t.user_id == user_id]
-        if filters.financial_month is not None:
-            items = [t for t in items if t.financial_month == filters.financial_month]
-        if filters.financial_year is not None:
-            items = [t for t in items if t.financial_year == filters.financial_year]
+        if filters.start_date is not None:
+            items = [t for t in items if t.transaction_date >= filters.start_date]
+        if filters.end_date is not None:
+            items = [t for t in items if t.transaction_date <= filters.end_date]
         if filters.category_id is not None:
             items = [t for t in items if t.category_id == filters.category_id]
 

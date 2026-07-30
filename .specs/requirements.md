@@ -155,16 +155,27 @@ Antes de eliminar deberá solicitarse confirmación.
 
 # RF-010 Dashboard
 
-El dashboard deberá mostrar como mínimo:
+El dashboard deberá mostrar los siguientes indicadores:
 
 - Total ingresos del mes
 - Total gastos del mes
 - Balance del mes
-- Gastos por categoría
+- Total de ingresos del periodo seleccionado
+- Total de gastos del periodo seleccionado
+- Gastos por categoría acumulados
 - Evolución mensual de ingresos
 - Evolución mensual de gastos
 
-Todas las agregaciones y agrupaciones del dashboard se calcularán utilizando `financial_month` y `financial_year`, no `transaction_date`.
+El dashboard debe mostrar los siguientes KPIs: 
+
+- Diferencia porcentual de gastos respecto al mes anterior
+- Categoria y monto que tuvo el mayor gasto en el mes actual
+- Categoria y monto que tuvo el mayor gasto en el mes anterior
+
+
+Todas las agregaciones y agrupaciones del dashboard se calcularan en función de una fecha de inicio y una fecha fin que debe ser ingresada por el usuario a traves de calendarios.
+
+Por defecto el filtro debe estar preseleccionado mostrando la información correspondiente a los ultimos 6 meses.
 
 ---
 
@@ -200,9 +211,9 @@ En la interfaz, todas las fechas deberán mostrarse convertidas a la zona horari
 
 ---
 
-## RNF-015 Reporte de Gastos e Ingresos
+## RF-015 Reporte de Gastos e Ingresos
 
-Dentro de la pagina de dashboard debera existir un boton que permita descargar un reporte con todos los gastos e ingresos de los ultimos 3 años. El reporte debe ser generado en formato excel. 
+Dentro de la pagina de dashboard debera existir un boton que permita descargar un reporte con todos los gastos e ingresos en funcion de la fecha de inicio y fin que ingrese el usuario. El reporte debe ser generado en formato excel. 
 
 El reporte debe tener los siguientes campos:
 
@@ -215,6 +226,17 @@ El reporte debe tener los siguientes campos:
 - Monto
 
 Gastos e Ingresos deben mostrarse en una sola hoja llamada "movimientos"
+
+---
+
+## RF-016 Consulta de Gastos
+
+Dentro de la seccion de gastos se debe poder consultar todos los gastos en funcion de una fecha de inicio y una fecha fin que ingrese el usuario, la paginacion debe ser de 20 registros como maximo.
+
+---
+## RF-017 Consulta de Ingresos
+
+Dentro de la seccion de ingresos se debe poder consultar todos los gastos en funcion de una fecha de inicio y una fecha fin que ingrese el usuario, la paginacion debe ser de 20 registros como maximo.
 
 ---
 
@@ -285,7 +307,7 @@ La fecha del movimiento es obligatoria.
 
 RN-009
 
-El mes financiero podrá ser diferente al mes de registro.
+El mes y año financiero son calculados en base a la fecha del registro y es de tipo solo lectura.
 
 Ejemplo:
 
@@ -293,7 +315,10 @@ Fecha de registro:
 05/02/2026
 
 Mes financiero:
-Enero 2026
+Febrero
+
+Año financiero:
+2026
 
 ---
 

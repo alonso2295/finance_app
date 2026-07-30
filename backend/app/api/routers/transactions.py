@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
@@ -45,8 +46,8 @@ def build_transaction_router(
 
     @router.get("", response_model=PaginatedResponse[TransactionResponse])
     def list_items(
-        financial_month: int | None = Query(default=None, ge=1, le=12),
-        financial_year: int | None = Query(default=None, ge=2000, le=2100),
+        start_date: date | None = Query(default=None),
+        end_date: date | None = Query(default=None),
         category_id: uuid.UUID | None = Query(default=None),
         page: int = Query(default=1, ge=1),
         page_size: int = Query(default=20, ge=1, le=20),
@@ -57,8 +58,8 @@ def build_transaction_router(
         result = use_case.execute(
             current_user.id,
             TransactionFilters(
-                financial_month=financial_month,
-                financial_year=financial_year,
+                start_date=start_date,
+                end_date=end_date,
                 category_id=category_id,
             ),
             page,
@@ -84,8 +85,6 @@ def build_transaction_router(
                 payload.amount,
                 payload.description,
                 payload.transaction_date,
-                payload.financial_month,
-                payload.financial_year,
             )
             db.commit()
         except InvalidCategoryError:
@@ -113,8 +112,6 @@ def build_transaction_router(
                 payload.amount,
                 payload.description,
                 payload.transaction_date,
-                payload.financial_month,
-                payload.financial_year,
             )
             db.commit()
         except TransactionNotFoundError:

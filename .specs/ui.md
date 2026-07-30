@@ -239,15 +239,26 @@ Mostrar un resumen financiero.
 
 ### Componentes
 
-Tarjetas
+Tarjetas — Mes actual (mes calendario actual, independiente del filtro de período)
 
 - Ingresos del mes
 - Gastos del mes
-- Balance
+- Balance del mes
 
-Gráficos
+Tarjetas — Período seleccionado
 
-- Gastos por categoría
+- Ingresos del período
+- Gastos del período
+
+Indicadores (KPIs)
+
+- Variación porcentual de gastos respecto al mes anterior
+- Categoría y monto del mayor gasto del mes actual
+- Categoría y monto del mayor gasto del mes anterior
+
+Gráficos (en función del período seleccionado)
+
+- Gastos por categoría acumulados
 - Evolución mensual
 - Ingresos vs Gastos
 
@@ -257,8 +268,16 @@ Tabla
 
 Filtros
 
-- Mes
-- Año
+- Fecha de inicio (calendario)
+- Fecha de fin (calendario)
+
+Por defecto el filtro debe estar preseleccionado mostrando los últimos 6 meses.
+
+Las tarjetas de "Mes actual" e Indicadores se calculan siempre sobre el mes calendario en curso (y el anterior, para la comparación), independientemente del filtro. Las tarjetas de "Período seleccionado", los gráficos y el botón de descarga de reporte se calculan en función del rango de fechas seleccionado.
+
+Botón
+
+Descargar reporte (ver RF-015). Genera un Excel con los movimientos del rango de fechas seleccionado.
 
 ---
 
@@ -291,9 +310,11 @@ Acciones
 
 Filtros
 
-- Mes
-- Año
+- Fecha de inicio (calendario)
+- Fecha de fin (calendario)
 - Categoría
+
+La consulta de gastos se realiza en función de la fecha de inicio y la fecha de fin ingresadas por el usuario, con paginación de máximo 20 registros por página.
 
 ---
 
@@ -303,7 +324,9 @@ Campos
 
 Fecha
 
-Mes financiero
+Mes financiero (solo lectura, calculado a partir de la fecha)
+
+Año financiero (solo lectura, calculado a partir de la fecha)
 
 Categoría
 

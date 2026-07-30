@@ -30,8 +30,6 @@ class UpdateTransactionUseCase:
         amount: Decimal,
         description: str | None,
         transaction_date: date,
-        financial_month: int,
-        financial_year: int,
     ) -> Transaction:
         transaction = self._transaction_repo.get_by_id(transaction_id)
         if transaction is None or transaction.user_id != user_id:
@@ -51,6 +49,6 @@ class UpdateTransactionUseCase:
             amount,
             description,
             transaction_date,
-            financial_month,
-            financial_year,
+            transaction_date.month,
+            transaction_date.year,
         )

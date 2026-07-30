@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '../components/Button'
+import { Input } from '../components/Input'
 import { Select } from '../components/Select'
 import { EmptyState } from '../components/EmptyState'
 import { PageLoader } from '../components/PageLoader'
@@ -12,12 +13,16 @@ import { ApiError } from '../api/client'
 import type { Category, CategoryType } from '../types/category'
 import type { Transaction, TransactionFilters, TransactionInput } from '../types/transaction'
 
-const MONTH_NAMES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-]
-
 const PAGE_SIZE = 20
+
+function firstDayOfMonth() {
+  const now = new Date()
+  return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10)
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10)
+}
 
 interface TransactionsPageProps {
   resource: TransactionResource
@@ -36,10 +41,9 @@ export function TransactionsPage({ resource, categoryType, title }: Transactions
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
-  const now = new Date()
   const [filters, setFilters] = useState<TransactionFilters>({
-    financial_month: now.getMonth() + 1,
-    financial_year: now.getFullYear(),
+    start_date: firstDayOfMonth(),
+    end_date: today(),
     category_id: undefined,
   })
 
@@ -140,45 +144,27 @@ export function TransactionsPage({ resource, categoryType, title }: Transactions
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:max-w-xl">
-        <Select
-          label="Mes"
-          name="filter_month"
-          value={filters.financial_month ?? ''}
+        <Input
+          label="Desde"
+          name="filter_start_date"
+          type="date"
+          value={filters.start_date ?? ''}
           onChange={(e) => {
             setPage(1)
-            setFilters((f) => ({
-              ...f,
-              financial_month: e.target.value ? Number(e.target.value) : undefined,
-            }))
+            setFilters((f) => ({ ...f, start_date: e.target.value || undefined }))
           }}
-        >
-          <option value="">Todos</option>
-          {MONTH_NAMES.map((name, index) => (
-            <option key={name} value={index + 1}>
-              {name}
-            </option>
-          ))}
-        </Select>
+        />
 
-        <Select
-          label="Año"
-          name="filter_year"
-          value={filters.financial_year ?? ''}
+        <Input
+          label="Hasta"
+          name="filter_end_date"
+          type="date"
+          value={filters.end_date ?? ''}
           onChange={(e) => {
             setPage(1)
-            setFilters((f) => ({
-              ...f,
-              financial_year: e.target.value ? Number(e.target.value) : undefined,
-            }))
+            setFilters((f) => ({ ...f, end_date: e.target.value || undefined }))
           }}
-        >
-          <option value="">Todos</option>
-          {Array.from({ length: 6 }, (_, i) => now.getFullYear() - 3 + i).map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
-        </Select>
+        />
 
         <Select
           label="Categoría"

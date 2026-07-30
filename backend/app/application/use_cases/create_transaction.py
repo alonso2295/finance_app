@@ -32,8 +32,6 @@ class CreateTransactionUseCase:
         amount: Decimal,
         description: str | None,
         transaction_date: date,
-        financial_month: int,
-        financial_year: int,
     ) -> Transaction:
         category = self._category_repo.get_by_id(category_id)
         if (
@@ -49,6 +47,6 @@ class CreateTransactionUseCase:
             amount,
             description,
             transaction_date,
-            financial_month,
-            financial_year,
+            transaction_date.month,
+            transaction_date.year,
         )

@@ -11,8 +11,8 @@ from app.domain.entities.transaction import Transaction
 
 @dataclass
 class TransactionFilters:
-    financial_month: int | None = None
-    financial_year: int | None = None
+    start_date: date | None = None
+    end_date: date | None = None
     category_id: uuid.UUID | None = None
 
 

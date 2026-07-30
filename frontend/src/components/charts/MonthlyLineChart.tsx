@@ -9,12 +9,17 @@ const PADDING = { top: 16, right: 16, bottom: 28, left: 48 }
 
 const currencyFormatter = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', maximumFractionDigits: 0 })
 
-function buildPath(values: number[], max: number): string {
+function xForIndex(index: number, count: number): number {
   const plotWidth = WIDTH - PADDING.left - PADDING.right
+  if (count <= 1) return PADDING.left + plotWidth / 2
+  return PADDING.left + (index / (count - 1)) * plotWidth
+}
+
+function buildPath(values: number[], max: number): string {
   const plotHeight = HEIGHT - PADDING.top - PADDING.bottom
   return values
     .map((value, index) => {
-      const x = PADDING.left + (index / (values.length - 1)) * plotWidth
+      const x = xForIndex(index, values.length)
       const y = PADDING.top + plotHeight - (max === 0 ? 0 : (value / max) * plotHeight)
       return `${index === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`
     })
@@ -26,7 +31,6 @@ export function MonthlyLineChart({ data }: { data: MonthlyEvolution[] }) {
   const expenses = data.map((d) => Number(d.total_expenses))
   const max = Math.max(...income, ...expenses, 1)
 
-  const plotWidth = WIDTH - PADDING.left - PADDING.right
   const plotHeight = HEIGHT - PADDING.top - PADDING.bottom
   const gridLines = 4
 
@@ -51,8 +55,8 @@ export function MonthlyLineChart({ data }: { data: MonthlyEvolution[] }) {
           )
         })}
 
-        {data.map((_, index) => {
-          const x = PADDING.left + (index / (data.length - 1)) * plotWidth
+        {data.map((item, index) => {
+          const x = xForIndex(index, data.length)
           return (
             <text
               key={index}
@@ -62,7 +66,7 @@ export function MonthlyLineChart({ data }: { data: MonthlyEvolution[] }) {
               fontSize={10}
               fill={CHART_INK.muted}
             >
-              {MONTH_SHORT[index]}
+              {`${MONTH_SHORT[item.financial_month - 1]} ${String(item.financial_year).slice(-2)}`}
             </text>
           )
         })}
@@ -71,20 +75,20 @@ export function MonthlyLineChart({ data }: { data: MonthlyEvolution[] }) {
         <path d={buildPath(expenses, max)} fill="none" stroke={EXPENSE_COLOR} strokeWidth={2} />
 
         {income.map((value, index) => {
-          const x = PADDING.left + (index / (income.length - 1)) * plotWidth
+          const x = xForIndex(index, income.length)
           const y = PADDING.top + plotHeight - (max === 0 ? 0 : (value / max) * plotHeight)
           return (
             <circle key={`i-${index}`} cx={x} cy={y} r={3} fill={INCOME_COLOR}>
-              <title>{`${MONTH_SHORT[index]}: ${currencyFormatter.format(value)} de ingresos`}</title>
+              <title>{`${MONTH_SHORT[data[index].financial_month - 1]} ${data[index].financial_year}: ${currencyFormatter.format(value)} de ingresos`}</title>
             </circle>
           )
         })}
         {expenses.map((value, index) => {
-          const x = PADDING.left + (index / (expenses.length - 1)) * plotWidth
+          const x = xForIndex(index, expenses.length)
           const y = PADDING.top + plotHeight - (max === 0 ? 0 : (value / max) * plotHeight)
           return (
             <circle key={`e-${index}`} cx={x} cy={y} r={3} fill={EXPENSE_COLOR}>
-              <title>{`${MONTH_SHORT[index]}: ${currencyFormatter.format(value)} de gastos`}</title>
+              <title>{`${MONTH_SHORT[data[index].financial_month - 1]} ${data[index].financial_year}: ${currencyFormatter.format(value)} de gastos`}</title>
             </circle>
           )
         })}

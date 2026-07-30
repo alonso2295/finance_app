@@ -15,8 +15,6 @@ export interface TransactionInput {
   amount: number
   description?: string | null
   transaction_date: string
-  financial_month: number
-  financial_year: number
 }
 
 export interface PaginatedResponse<T> {
@@ -27,7 +25,7 @@ export interface PaginatedResponse<T> {
 }
 
 export interface TransactionFilters {
-  financial_month?: number
-  financial_year?: number
+  start_date?: string
+  end_date?: string
   category_id?: string
 }

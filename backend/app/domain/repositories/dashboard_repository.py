@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from abc import ABC, abstractmethod
+from datetime import date
 
 from app.domain.entities.dashboard import (
     CategoryBreakdownItem,
@@ -14,17 +15,17 @@ from app.domain.entities.dashboard import (
 class DashboardRepository(ABC):
     @abstractmethod
     def get_summary(
-        self, user_id: uuid.UUID, financial_month: int, financial_year: int
+        self, user_id: uuid.UUID, start_date: date, end_date: date
     ) -> DashboardSummary: ...
 
     @abstractmethod
     def get_expenses_by_category(
-        self, user_id: uuid.UUID, financial_month: int, financial_year: int
+        self, user_id: uuid.UUID, start_date: date, end_date: date
     ) -> list[CategoryBreakdownItem]: ...
 
     @abstractmethod
     def get_monthly_evolution(
-        self, user_id: uuid.UUID, financial_year: int
+        self, user_id: uuid.UUID, start_date: date, end_date: date
     ) -> list[MonthlyEvolutionItem]: ...
 
     @abstractmethod

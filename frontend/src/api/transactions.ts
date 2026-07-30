@@ -5,8 +5,8 @@ export type TransactionResource = 'expenses' | 'incomes'
 
 function buildQuery(filters: TransactionFilters, page: number, pageSize: number): string {
   const params = new URLSearchParams()
-  if (filters.financial_month) params.set('financial_month', String(filters.financial_month))
-  if (filters.financial_year) params.set('financial_year', String(filters.financial_year))
+  if (filters.start_date) params.set('start_date', filters.start_date)
+  if (filters.end_date) params.set('end_date', filters.end_date)
   if (filters.category_id) params.set('category_id', filters.category_id)
   params.set('page', String(page))
   params.set('page_size', String(pageSize))

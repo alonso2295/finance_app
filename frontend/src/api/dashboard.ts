@@ -2,8 +2,8 @@ import { apiClient } from './client'
 import type { DashboardData } from '../types/dashboard'
 
 export const dashboardApi = {
-  get: (financialMonth: number, financialYear: number) =>
+  get: (startDate: string, endDate: string) =>
     apiClient.get<DashboardData>(
-      `/dashboard?financial_month=${financialMonth}&financial_year=${financialYear}`,
+      `/dashboard?start_date=${startDate}&end_date=${endDate}`,
     ),
 }

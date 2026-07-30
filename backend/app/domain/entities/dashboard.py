@@ -14,6 +14,25 @@ class DashboardSummary:
 
 
 @dataclass
+class PeriodSummary:
+    total_income: Decimal
+    total_expenses: Decimal
+
+
+@dataclass
+class TopExpenseCategory:
+    category_name: str
+    amount: Decimal
+
+
+@dataclass
+class DashboardKpis:
+    expense_change_percentage: Decimal | None
+    top_expense_category_current_month: TopExpenseCategory | None
+    top_expense_category_previous_month: TopExpenseCategory | None
+
+
+@dataclass
 class CategoryBreakdownItem:
     category_id: uuid.UUID
     category_name: str
@@ -24,6 +43,7 @@ class CategoryBreakdownItem:
 @dataclass
 class MonthlyEvolutionItem:
     financial_month: int
+    financial_year: int
     total_income: Decimal
     total_expenses: Decimal
 

@@ -19,5 +19,5 @@ class ReportLineItem:
 class FinancialReport:
     expenses: list[ReportLineItem]
     incomes: list[ReportLineItem]
-    year_from: int
-    year_to: int
+    start_date: date
+    end_date: date

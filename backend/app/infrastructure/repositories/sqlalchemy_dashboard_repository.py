@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import func, select
@@ -18,25 +19,37 @@ from app.infrastructure.database.models import CategoryModel, ExpenseModel, Inco
 ZERO = Decimal("0")
 
 
+def _months_between(start_date: date, end_date: date) -> list[tuple[int, int]]:
+    months: list[tuple[int, int]] = []
+    year, month = start_date.year, start_date.month
+    while (year, month) <= (end_date.year, end_date.month):
+        months.append((year, month))
+        if month == 12:
+            year, month = year + 1, 1
+        else:
+            month += 1
+    return months
+
+
 class SqlAlchemyDashboardRepository(DashboardRepository):
     def __init__(self, db: Session):
         self._db = db
 
-    def _sum_amount(self, model, user_id: uuid.UUID, financial_month: int, financial_year: int) -> Decimal:
+    def _sum_amount(self, model, user_id: uuid.UUID, start_date: date, end_date: date) -> Decimal:
         total = self._db.scalar(
             select(func.coalesce(func.sum(model.amount), ZERO)).where(
                 model.user_id == user_id,
-                model.financial_month == financial_month,
-                model.financial_year == financial_year,
+                model.transaction_date >= start_date,
+                model.transaction_date <= end_date,
             )
         )
         return total or ZERO
 
     def get_summary(
-        self, user_id: uuid.UUID, financial_month: int, financial_year: int
+        self, user_id: uuid.UUID, start_date: date, end_date: date
     ) -> DashboardSummary:
-        total_income = self._sum_amount(IncomeModel, user_id, financial_month, financial_year)
-        total_expenses = self._sum_amount(ExpenseModel, user_id, financial_month, financial_year)
+        total_income = self._sum_amount(IncomeModel, user_id, start_date, end_date)
+        total_expenses = self._sum_amount(ExpenseModel, user_id, start_date, end_date)
         return DashboardSummary(
             total_income=total_income,
             total_expenses=total_expenses,
@@ -44,7 +57,7 @@ class SqlAlchemyDashboardRepository(DashboardRepository):
         )
 
     def get_expenses_by_category(
-        self, user_id: uuid.UUID, financial_month: int, financial_year: int
+        self, user_id: uuid.UUID, start_date: date, end_date: date
     ) -> list[CategoryBreakdownItem]:
         rows = self._db.execute(
             select(
@@ -56,8 +69,8 @@ class SqlAlchemyDashboardRepository(DashboardRepository):
             .join(ExpenseModel, ExpenseModel.category_id == CategoryModel.id)
             .where(
                 ExpenseModel.user_id == user_id,
-                ExpenseModel.financial_month == financial_month,
-                ExpenseModel.financial_year == financial_year,
+                ExpenseModel.transaction_date >= start_date,
+                ExpenseModel.transaction_date <= end_date,
             )
             .group_by(CategoryModel.id, CategoryModel.name, CategoryModel.color)
             .order_by(func.sum(ExpenseModel.amount).desc())
@@ -69,30 +82,41 @@ class SqlAlchemyDashboardRepository(DashboardRepository):
         ]
 
     def get_monthly_evolution(
-        self, user_id: uuid.UUID, financial_year: int
+        self, user_id: uuid.UUID, start_date: date, end_date: date
     ) -> list[MonthlyEvolutionItem]:
-        income_rows = dict(
-            self._db.execute(
-                select(IncomeModel.financial_month, func.sum(IncomeModel.amount))
-                .where(IncomeModel.user_id == user_id, IncomeModel.financial_year == financial_year)
-                .group_by(IncomeModel.financial_month)
+        income_rows = {
+            (year, month): total
+            for year, month, total in self._db.execute(
+                select(IncomeModel.financial_year, IncomeModel.financial_month, func.sum(IncomeModel.amount))
+                .where(
+                    IncomeModel.user_id == user_id,
+                    IncomeModel.transaction_date >= start_date,
+                    IncomeModel.transaction_date <= end_date,
+                )
+                .group_by(IncomeModel.financial_year, IncomeModel.financial_month)
             ).all()
-        )
-        expense_rows = dict(
-            self._db.execute(
-                select(ExpenseModel.financial_month, func.sum(ExpenseModel.amount))
-                .where(ExpenseModel.user_id == user_id, ExpenseModel.financial_year == financial_year)
-                .group_by(ExpenseModel.financial_month)
+        }
+        expense_rows = {
+            (year, month): total
+            for year, month, total in self._db.execute(
+                select(ExpenseModel.financial_year, ExpenseModel.financial_month, func.sum(ExpenseModel.amount))
+                .where(
+                    ExpenseModel.user_id == user_id,
+                    ExpenseModel.transaction_date >= start_date,
+                    ExpenseModel.transaction_date <= end_date,
+                )
+                .group_by(ExpenseModel.financial_year, ExpenseModel.financial_month)
             ).all()
-        )
+        }
 
         return [
             MonthlyEvolutionItem(
                 financial_month=month,
-                total_income=income_rows.get(month, ZERO),
-                total_expenses=expense_rows.get(month, ZERO),
+                financial_year=year,
+                total_income=income_rows.get((year, month), ZERO),
+                total_expenses=expense_rows.get((year, month), ZERO),
             )
-            for month in range(1, 13)
+            for year, month in _months_between(start_date, end_date)
         ]
 
     def get_recent_transactions(

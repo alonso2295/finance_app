@@ -24,12 +24,14 @@ function today() {
   return new Date().toISOString().slice(0, 10)
 }
 
+function financialPeriodFromDate(dateStr: string): { month: number; year: number } {
+  const [year, month] = dateStr.split('-').map(Number)
+  return { month, year }
+}
+
 function emptyForm() {
-  const now = new Date()
   return {
     transaction_date: today(),
-    financial_month: now.getMonth() + 1,
-    financial_year: now.getFullYear(),
     category_id: '',
     amount: '',
     description: '',
@@ -52,8 +54,6 @@ export function TransactionFormModal({
     if (transaction) {
       setForm({
         transaction_date: transaction.transaction_date,
-        financial_month: transaction.financial_month,
-        financial_year: transaction.financial_year,
         category_id: transaction.category_id,
         amount: transaction.amount,
         description: transaction.description ?? '',
@@ -89,8 +89,6 @@ export function TransactionFormModal({
         amount: amountValue,
         description: form.description.trim() || null,
         transaction_date: form.transaction_date,
-        financial_month: Number(form.financial_month),
-        financial_year: Number(form.financial_year),
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No fue posible guardar el movimiento.')
@@ -111,25 +109,24 @@ export function TransactionFormModal({
         />
 
         <div className="grid grid-cols-2 gap-3">
-          <Select
+          <Input
             label="Mes financiero"
             name="financial_month"
-            value={form.financial_month}
-            onChange={(e) => setForm((f) => ({ ...f, financial_month: Number(e.target.value) }))}
-          >
-            {MONTH_NAMES.map((name, index) => (
-              <option key={name} value={index + 1}>
-                {name}
-              </option>
-            ))}
-          </Select>
+            value={
+              form.transaction_date
+                ? MONTH_NAMES[financialPeriodFromDate(form.transaction_date).month - 1]
+                : ''
+            }
+            disabled
+            readOnly
+          />
 
           <Input
             label="Año financiero"
             name="financial_year"
-            type="number"
-            value={form.financial_year}
-            onChange={(e) => setForm((f) => ({ ...f, financial_year: Number(e.target.value) }))}
+            value={form.transaction_date ? financialPeriodFromDate(form.transaction_date).year : ''}
+            disabled
+            readOnly
           />
         </div>
 

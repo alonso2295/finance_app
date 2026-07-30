@@ -64,10 +64,10 @@ class SqlAlchemyTransactionRepository(TransactionRepository):
         page_size: int,
     ) -> TransactionPage:
         conditions = [self._model.user_id == user_id]
-        if filters.financial_month is not None:
-            conditions.append(self._model.financial_month == filters.financial_month)
-        if filters.financial_year is not None:
-            conditions.append(self._model.financial_year == filters.financial_year)
+        if filters.start_date is not None:
+            conditions.append(self._model.transaction_date >= filters.start_date)
+        if filters.end_date is not None:
+            conditions.append(self._model.transaction_date <= filters.end_date)
         if filters.category_id is not None:
             conditions.append(self._model.category_id == filters.category_id)
 

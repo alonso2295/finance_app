@@ -31,11 +31,12 @@ def test_create_expense_with_matching_category(category_repo, transaction_repo):
     use_case = CreateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE)
 
     expense = use_case.execute(
-        user_id, category.id, Decimal("45.50"), "Supermercado", date(2026, 2, 5), 1, 2026
+        user_id, category.id, Decimal("45.50"), "Supermercado", date(2026, 2, 5)
     )
 
     assert expense.amount == Decimal("45.50")
-    assert expense.financial_month == 1
+    assert expense.financial_month == 2
+    assert expense.financial_year == 2026
 
 
 def test_create_expense_rejects_income_category(category_repo, transaction_repo):
@@ -44,7 +45,7 @@ def test_create_expense_rejects_income_category(category_repo, transaction_repo)
     use_case = CreateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE)
 
     with pytest.raises(InvalidCategoryError):
-        use_case.execute(user_id, income_category.id, Decimal("10"), None, date(2026, 2, 5), 1, 2026)
+        use_case.execute(user_id, income_category.id, Decimal("10"), None, date(2026, 2, 5))
 
 
 def test_create_expense_rejects_category_owned_by_another_user(category_repo, transaction_repo):
@@ -54,7 +55,7 @@ def test_create_expense_rejects_category_owned_by_another_user(category_repo, tr
     use_case = CreateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE)
 
     with pytest.raises(InvalidCategoryError):
-        use_case.execute(other_user_id, category.id, Decimal("10"), None, date(2026, 2, 5), 1, 2026)
+        use_case.execute(other_user_id, category.id, Decimal("10"), None, date(2026, 2, 5))
 
 
 def test_update_transaction_rejects_when_not_owned_by_user(category_repo, transaction_repo):
@@ -62,12 +63,28 @@ def test_update_transaction_rejects_when_not_owned_by_user(category_repo, transa
     other_user_id = uuid.uuid4()
     category = category_repo.create(owner_id, "Alimentación", CategoryType.EXPENSE)
     expense = CreateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE).execute(
-        owner_id, category.id, Decimal("10"), None, date(2026, 2, 5), 1, 2026
+        owner_id, category.id, Decimal("10"), None, date(2026, 2, 5)
     )
     use_case = UpdateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE)
 
     with pytest.raises(TransactionNotFoundError):
-        use_case.execute(other_user_id, expense.id, category.id, Decimal("20"), None, date(2026, 2, 6), 1, 2026)
+        use_case.execute(other_user_id, expense.id, category.id, Decimal("20"), None, date(2026, 2, 6))
+
+
+def test_update_transaction_recalculates_financial_period(category_repo, transaction_repo):
+    user_id = uuid.uuid4()
+    category = category_repo.create(user_id, "Alimentación", CategoryType.EXPENSE)
+    expense = CreateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE).execute(
+        user_id, category.id, Decimal("10"), None, date(2026, 2, 5)
+    )
+    use_case = UpdateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE)
+
+    updated = use_case.execute(
+        user_id, expense.id, category.id, Decimal("20"), None, date(2026, 5, 6)
+    )
+
+    assert updated.financial_month == 5
+    assert updated.financial_year == 2026
 
 
 def test_delete_transaction_rejects_when_not_owned_by_user(category_repo, transaction_repo):
@@ -75,7 +92,7 @@ def test_delete_transaction_rejects_when_not_owned_by_user(category_repo, transa
     other_user_id = uuid.uuid4()
     category = category_repo.create(owner_id, "Alimentación", CategoryType.EXPENSE)
     expense = CreateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE).execute(
-        owner_id, category.id, Decimal("10"), None, date(2026, 2, 5), 1, 2026
+        owner_id, category.id, Decimal("10"), None, date(2026, 2, 5)
     )
     use_case = DeleteTransactionUseCase(transaction_repo)
 
@@ -83,16 +100,19 @@ def test_delete_transaction_rejects_when_not_owned_by_user(category_repo, transa
         use_case.execute(other_user_id, expense.id)
 
 
-def test_list_transactions_filters_by_financial_month_and_year(category_repo, transaction_repo):
+def test_list_transactions_filters_by_date_range(category_repo, transaction_repo):
     user_id = uuid.uuid4()
     category = category_repo.create(user_id, "Alimentación", CategoryType.EXPENSE)
     create = CreateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE).execute
-    create(user_id, category.id, Decimal("10"), "Enero", date(2026, 1, 5), 1, 2026)
-    create(user_id, category.id, Decimal("20"), "Febrero", date(2026, 2, 5), 2, 2026)
+    create(user_id, category.id, Decimal("10"), "Enero", date(2026, 1, 5))
+    create(user_id, category.id, Decimal("20"), "Febrero", date(2026, 2, 5))
 
     use_case = ListTransactionsUseCase(transaction_repo)
     result = use_case.execute(
-        user_id, TransactionFilters(financial_month=1, financial_year=2026), page=1, page_size=20
+        user_id,
+        TransactionFilters(start_date=date(2026, 1, 1), end_date=date(2026, 1, 31)),
+        page=1,
+        page_size=20,
     )
 
     assert result.total == 1
@@ -104,7 +124,7 @@ def test_list_transactions_paginates(category_repo, transaction_repo):
     category = category_repo.create(user_id, "Alimentación", CategoryType.EXPENSE)
     create = CreateTransactionUseCase(transaction_repo, category_repo, CategoryType.EXPENSE).execute
     for day in range(1, 26):
-        create(user_id, category.id, Decimal("1"), None, date(2026, 1, day), 1, 2026)
+        create(user_id, category.id, Decimal("1"), None, date(2026, 1, day))
 
     use_case = ListTransactionsUseCase(transaction_repo)
     page1 = use_case.execute(user_id, TransactionFilters(), page=1, page_size=20)
